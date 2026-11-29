@@ -4,6 +4,8 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import {applyToWindow as applySedge} from './sedge/sedge.js';
+import {themeGroup, themeWindow} from './sedge/theme-picker.js';
+import {GSettingsStore} from './sedge/themes.js';
 
 function switchRow(settings, key, title, subtitle) {
     const row = new Adw.SwitchRow({title, subtitle});
@@ -77,8 +79,12 @@ function intervalRow(settings) {
     return row;
 }
 
-function generalPage(settings) {
+function generalPage(settings, store) {
     const page = new Adw.PreferencesPage({title: 'General', icon_name: 'preferences-system-symbolic'});
+
+    page.add(themeGroup(store, {
+        description: 'Colors this window, and the accents in the top bar and the panel',
+    }));
 
     const bar = new Adw.PreferencesGroup({title: 'Top bar'});
     bar.add(switchRow(settings, 'show-bars', 'Usage bars',
@@ -123,8 +129,15 @@ function generalPage(settings) {
 export default class SpringPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         applySedge(window, `${this.path}/sedge`);
+        const settings = this.getSettings();
+        const store = new GSettingsStore(settings);
+        themeWindow(window, store, 'spring');
+        window.connect('close-request', () => {
+            store.destroy();
+            return false;
+        });
         window.set_title('Spring');
-        window.set_default_size(620, 760);
-        window.add(generalPage(this.getSettings()));
+        window.set_default_size(620, 820);
+        window.add(generalPage(settings, store));
     }
 }

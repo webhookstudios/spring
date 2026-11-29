@@ -22,6 +22,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {HISTORY, HelperSampler, SystemSampler} from './monitor.js';
 import {AppRow, ProcRow, TopBarMeter, UsageCard} from './rows.js';
+import {GSettingsStore, desktopDark, palette} from './sedge/themes.js';
 import {TipManager, formatBytes, iconButton} from './util.js';
 
 const byCpu = (a, b) => (b.cpu ?? -1) - (a.cpu ?? -1) || b.mem - a.mem || a.pid - b.pid;
@@ -74,6 +75,7 @@ class SpringButton extends PanelMenu.Button {
             fmt: () => this._fmt(),
             forceQuitIcon: Gio.FileIcon.new(Gio.File.new_for_path(
                 GLib.build_filenamev([ext.path, 'icons', 'spring-force-quit-symbolic.svg']))),
+            accent: () => this._accent,
         };
 
         // Top bar: the icon, two small bars and, if wanted, the figures.
@@ -100,6 +102,14 @@ class SpringButton extends PanelMenu.Button {
         this._view = 'apps';
 
         this._buildMenu();
+
+        // The Sedge theme picked in Settings, and the desktop's light or dark,
+        // which the Sedge theme follows. Read once per change, never per update.
+        this._themeStore = new GSettingsStore(this._settings);
+        this._desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this._themeOff = this._themeStore.onChanged(() => this._applyTheme());
+        this._desktop.connectObject('changed::color-scheme', () => this._applyTheme(), this);
+        this._applyTheme();
 
         this._settings.connectObject('changed', (_s, key) => this._onSetting(key), this);
         this.menu.connect('open-state-changed', (_m, open) => this._onOpenChanged(open));
@@ -198,6 +208,17 @@ class SpringButton extends PanelMenu.Button {
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this.menu.addAction('Spring Settings', () => this._ext.openPreferences());
+    }
+
+    // The panel itself keeps the shell's look; the theme gives the accents:
+    // the processor bar, the processor graph and the confirm button.
+    // The shell's menus are dark unless the desktop asks for light, and
+    // desktopDark() follows the same rule.
+    _applyTheme() {
+        const [pal] = palette(this._themeStore.state(), desktopDark());
+        this._accent = {bg: pal.accent_bg, fg: pal.accent_fg};
+        this._bars.setAccent(pal.accent_bg);
+        this._cpuCard.setColor(pal.accent_bg);
     }
 
     // ---- sampling ----------------------------------------------------------------
@@ -535,6 +556,9 @@ class SpringButton extends PanelMenu.Button {
         this._system.destroy();
         this._tips.destroy();
         this._settings.disconnectObject(this);
+        this._themeOff();
+        this._themeStore.destroy();
+        this._desktop.disconnectObject(this);
         this._appSystem.disconnectObject(this);
         this._appRows.clear();
         this._procRows.clear();

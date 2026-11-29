@@ -197,8 +197,9 @@ $SET process-limit 20
 sleep 0.4
 check "limit of 20 with a note" "$(is_true "$BTN._procRows.size === 20 && /^Showing 20 of [0-9]+. Search to find the rest.$/.test($BTN._procNote.text)")" "$(val "$BTN._procNote.text")"
 $SET process-limit 60
-ORDER1=$(val "[...$BTN._procList.get_children()].map(r => r.pid).join(',')")
+sleep 1  # a settings change reaches the shell a moment later
 eval_js "$BTN._procScroll.hover = true" >/dev/null
+ORDER1=$(val "[...$BTN._procList.get_children()].map(r => r.pid).join(',')")
 sleep 4.5
 ORDER2=$(val "[...$BTN._procList.get_children()].map(r => r.pid).join(',')")
 eval_js "$BTN._procScroll.hover = false" >/dev/null
@@ -236,7 +237,7 @@ check "back after enable" "$(is_true "Main.extensionManager.lookup('$UUID').stat
 echo "##### apps-menu launcher"
 eval_js "global.get_window_actors().forEach(a => a.meta_window.delete(global.get_current_time()))" >/dev/null
 sleep 2
-# The throwaway settings file catches what the launcher turns on.
+# The throwaway dconf catches what the launcher turns on.
 (timeout 12 gjs -m "$ROOT/data/launcher.js" > "$WORK/launcher.log" 2>&1 &)
 sleep 7
 check "launcher opens the settings window" "$(is_true "global.get_window_actors().some(a => a.meta_window.get_title() === 'Spring')")"

@@ -4,7 +4,7 @@
 
 A task manager in the GNOME top bar. Spring shows processor and memory use at a glance, lists every open app with the processor and memory it uses, and lets you end or force quit anything that hangs, from a searchable list of all processes.
 
-![The Spring panel: processor and memory cards with a graph each, then Disk Usage Analyzer, Files, Calculator, Text Editor and Clocks with their processor and memory use](docs/screenshots/apps.png)
+![The Spring panel: processor and memory cards with a graph each, then Disk Usage Analyzer, Files, Calculator, Clocks and Text Editor with their processor and memory use](docs/screenshots/apps.png)
 
 | Asking before it ends anything | Every process, with search |
 |---|---|
@@ -67,7 +67,7 @@ git clone https://github.com/webhookstudios/spring.git
 
 Spring's icon, a screen with a pulse line, sits in the top bar just left of the system menu. Next to it, two thin bars show how busy the processor is and how full the memory is. Turn on **Numbers** in the settings to also see both as figures.
 
-![The top bar with Spring's icon, its two bars and the figures CPU 9% and MEM 29%](docs/screenshots/topbar.png)
+![The top bar with Spring's icon, its two bars and the figures CPU 7% and MEM 31%](docs/screenshots/topbar.png)
 
 Click the icon to open the panel:
 
@@ -93,6 +93,7 @@ gnome-extensions prefs spring@webhookstudios.github.io
 
 | Group | What you can change |
 |---|---|
+| Appearance | One of twelve Sedge color themes, light, dark or system for the Sedge theme, and an accent color. It colors the settings window, the processor bar, the processor graph and the confirm button. The panel keeps the desktop's own menu style |
 | Top bar | The usage bars, the numbers, memory as a percentage or an amount, which side of the system menu the icon sits on |
 | Panel | How often it updates (every 1 to 10 seconds), processor use per core, whether system processes are listed, how many processes are listed at once, how they are sorted, asking before ending |
 

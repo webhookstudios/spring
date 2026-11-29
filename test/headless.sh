@@ -17,7 +17,10 @@ WORK="${WORK:-$(mktemp -d)}"
 REAL_RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export REAL_RUNTIME
 export HOME="$WORK/home"
-export GSETTINGS_BACKEND=keyfile
+# Settings go to a private dconf inside the throwaway HOME, started on the
+# private session bus. (The keyfile backend needs a file watcher, and when the
+# machine runs out of them, changes show up one step late.)
+unset GSETTINGS_BACKEND
 export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share" XDG_CACHE_HOME="$HOME/.cache"
 unset DISPLAY WAYLAND_DISPLAY
 # A private runtime dir keeps the nested shell away from the real session.
@@ -25,7 +28,7 @@ unset DISPLAY WAYLAND_DISPLAY
 XDG_RUNTIME_DIR="$(mktemp -d /tmp/dmrun.XXXXXX)"
 export XDG_RUNTIME_DIR
 trap 'fusermount3 -uz "$XDG_RUNTIME_DIR/doc" 2>/dev/null; rm -rf "$XDG_RUNTIME_DIR" 2>/dev/null || true' EXIT
-mkdir -p "$XDG_CONFIG_HOME/glib-2.0/settings" "$XDG_DATA_HOME/gnome-shell/extensions" \
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME/gnome-shell/extensions" \
     "$XDG_DATA_HOME/applications" "$XDG_CACHE_HOME"
 glib-compile-schemas "$ROOT/$UUID/schemas"
 ln -sfn "$ROOT/$UUID" "$XDG_DATA_HOME/gnome-shell/extensions/$UUID"
@@ -39,7 +42,8 @@ Exec=gjs -m $ROOT/test/busy-app.js
 Icon=application-x-executable
 EOT
 
-cat > "$XDG_CONFIG_HOME/glib-2.0/settings/keyfile" <<EOT
+# Loaded into the private dconf by headless-inner.sh, before the shell starts.
+cat > "$WORK/settings.ini" <<EOT
 [org/gnome/shell]
 enabled-extensions=['$UUID']
 welcome-dialog-last-shown-version='999'

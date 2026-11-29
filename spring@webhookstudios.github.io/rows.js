@@ -62,6 +62,11 @@ class SpringTopBarMeter extends St.BoxLayout {
         this.add_child(track);
     }
 
+    // The processor bar takes the theme's accent.
+    setAccent(color) {
+        this._cpuFill.style = `background-color: ${color};`;
+    }
+
     set(cpu, mem) {
         // A sliver stays visible so an idle bar does not look missing.
         this._cpuFill.scale_y = Math.max(0.08, clamp01(cpu));
@@ -90,6 +95,12 @@ class SpringUsageCard extends St.BoxLayout {
         this._graph.connect('repaint', area => this._draw(area));
         this.add_child(this._graph);
         this._history = [];
+    }
+
+    // The graph line and fill are drawn in this color (read from the theme node).
+    setColor(color) {
+        this._graph.style = `color: ${color};`;
+        this._graph.queue_repaint();
     }
 
     set(value, detail, history) {
@@ -164,7 +175,8 @@ class SpringConfirmStrip extends St.BoxLayout {
         this._onOk = null;
     }
 
-    ask({title, note, ok, danger}, onOk) {
+    // accent: {bg, fg} from the theme, for the button when it is not red.
+    ask({title, note, ok, danger}, onOk, accent = null) {
         this.title.text = title;
         this.note.text = note;
         this.note.visible = !!note;
@@ -173,6 +185,8 @@ class SpringConfirmStrip extends St.BoxLayout {
             this.okButton.add_style_class_name('spring-danger');
         else
             this.okButton.remove_style_class_name('spring-danger');
+        this.okButton.style = !danger && accent
+            ? `background-color: ${accent.bg}; color: ${accent.fg};` : null;
         this._onOk = onOk;
         this.show();
         this.okButton.grab_key_focus();
@@ -192,7 +206,7 @@ function setText(lbl, text) {
         lbl.text = text;
 }
 
-// ctx: {tips, settings, appSystem, fmt, forceQuitIcon}
+// ctx: {tips, settings, appSystem, fmt, forceQuitIcon, accent}
 const BaseRow = GObject.registerClass(
 class SpringBaseRow extends St.BoxLayout {
     _init(ctx) {
@@ -277,7 +291,7 @@ class SpringBaseRow extends St.BoxLayout {
             this.confirm.connect('notify::visible', () => this._syncActions());
             this.add_child(this.confirm);
         }
-        this.confirm.ask(this._question(force), () => this._act(force));
+        this.confirm.ask(this._question(force), () => this._act(force), this._ctx.accent?.());
     }
 
     setNumbers(cpu, mem, fmt) {

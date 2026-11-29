@@ -3,6 +3,7 @@
 set -u
 MODE="${1:-check}"
 
+dconf load / < "$WORK/settings.ini"
 gnome-shell --headless --wayland --no-x11 --unsafe-mode --virtual-monitor 1280x800 \
     > "$LOG" 2>&1 &
 SHELL_PID=$!
