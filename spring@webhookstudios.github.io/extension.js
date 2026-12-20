@@ -22,7 +22,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {HISTORY, HelperSampler, SystemSampler} from './monitor.js';
 import {AppRow, ProcRow, TopBarMeter, UsageCard} from './rows.js';
-import {GSettingsStore, desktopDark, palette} from './sedge/themes.js';
+import {GSettingsStore, SharedStore, desktopDark, palette} from './sedge/themes.js';
 import {TipManager, formatBytes, iconButton} from './util.js';
 
 const byCpu = (a, b) => (b.cpu ?? -1) - (a.cpu ?? -1) || b.mem - a.mem || a.pid - b.pid;
@@ -105,7 +105,7 @@ class SpringButton extends PanelMenu.Button {
 
         // The Sedge theme picked in Settings, and the desktop's light or dark,
         // which the Sedge theme follows. Read once per change, never per update.
-        this._themeStore = new GSettingsStore(this._settings);
+        this._themeStore = new SharedStore('io.github.webhookstudios.Spring', 'Spring', new GSettingsStore(this._settings));
         this._desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._themeOff = this._themeStore.onChanged(() => this._applyTheme());
         this._desktop.connectObject('changed::color-scheme', () => this._applyTheme(), this);
